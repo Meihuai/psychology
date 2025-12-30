@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>心灵花园守护者 - 深度心理画像</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        heal: { 50: '#f4f9f9', 100: '#dcfce7', 500: '#14b8a6', 600: '#0d9488', 800: '#115e59', 900: '#134e4a' },
+                        mystic: { 50: '#fdf4ff', 100: '#fae8ff', 500: '#d946ef', 600: '#c026d3', 900: '#701a75' },
+                        paper: '#fdfbf7'
+                    },
+                    fontFamily: {
+                        serif: ['Georgia', 'Cambria', "Times New Roman", 'Times', 'serif']
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18.2.0/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <style>
+        @media print {
+            body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .no-print { display: none !important; }
+            .page-break { page-break-before: always; }
+        }
+        .fade-in { animation: fadeIn 0.8s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .glass-card { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.5); }
+        .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+        /* 纹理背景 */
+        .bg-texture {
+            background-color: #fdfbf7;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2314b8a6' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        /* Loading 占位 */
+        #root:empty::before {
+            content: '正在加载心灵花园资源...';
+            display: block;
+            text-align: center;
+            padding: 50px;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body class="bg-texture text-slate-700 font-sans selection:bg-heal-100">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // --- 0. 图标库 (已修复：补充 ArrowRight) ---
+        const IconWrapper = ({ children, className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>{children}</svg>
+        );
+        const Sparkles = (p) => <IconWrapper {...p}><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L12 3Z"/></IconWrapper>;
+        const CloudRain = (p) => <IconWrapper {...p}><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 32v-2"/><path d="M8 32v-2"/><path d="M12 32v-2"/></IconWrapper>;
+        const Anchor = (p) => <IconWrapper {...p}><circle cx="12" cy="5" r="3"/><line x1="12" x2="12" y1="22" y2="8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/></IconWrapper>;
+        const Feather = (p) => <IconWrapper {...p}><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" x2="2" y1="8" y2="22"/><line x1="17.5" x2="9" y1="15" y2="15"/></IconWrapper>;
+        const Ghost = (p) => <IconWrapper {...p}><path d="M9 10h.01"/><path d="M15 10h.01"/><path d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"/></IconWrapper>;
+        const Compass = (p) => <IconWrapper {...p}><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></IconWrapper>;
+        const Share = (p) => <IconWrapper {...p}><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/></IconWrapper>;
+        const AlertTriangle = (p) => <IconWrapper {...p}><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></IconWrapper>;
+        const RefreshCw = (p) => <IconWrapper {...p}><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></IconWrapper>;
+        const ArrowRight = (p) => <IconWrapper {...p}><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></IconWrapper>;
+
+        const { useState, useEffect, useMemo } = React;
+
+        // --- 1. 深度维度定义 ---
+        const DIMENSIONS = {
+            VITALITY: { id: 'VITALITY', name: '情绪生命力', color: '#f59e0b', desc: '快乐感知与动力水平' },
+            RESONANCE: { id: 'RESONANCE', name: '社交舒适度', color: '#8b5cf6', desc: '人际边界与感官负荷' },
+            ACCEPTANCE: { id: 'ACCEPTANCE', name: '自我接纳', color: '#ec4899', desc: '内在价值感与配得感' },
+            SAFETY: { id: 'SAFETY', name: '内在安全感', color: '#0d9488', desc: '创伤反应与信任机制' },
+            PEACE: { id: 'PEACE', name: '思维安宁', color: '#10b981', desc: '焦虑水平与强迫思维' }
+        };
+
+        // --- 2. 扩展题库 (25题) ---
+        const QUESTIONS = [
+            // --- VITALITY (抑郁/动力) ---
+            { dim: 'VITALITY', text: '早晨醒来时，我常感到身体像灌了铅一样沉重，对新的一天毫无期待。', rev: true },
+            { dim: 'VITALITY', text: '即使完成了重要的事情，我也很难感受到真实的成就感或快乐。', rev: true },
+            { dim: 'VITALITY', text: '我的睡眠质量最近出现了明显问题（失眠、早醒或嗜睡）。', rev: true },
+            { dim: 'VITALITY', text: '我觉得未来虽然有挑战，但总体是值得期待的。', rev: false },
+            { dim: 'VITALITY', text: '我最近经常忽视个人卫生或不想整理房间，觉得很没意义。', rev: true },
+
+            // --- RESONANCE (孤独症/社交/感官) ---
+            { dim: 'RESONANCE', text: '在社交场合，我经常感觉自己像是在“表演”一个正常人（社交伪装/Masking）。', rev: true },
+            { dim: 'RESONANCE', text: '特定的声音（如咀嚼声）、强光或衣服标签的触感会让我极度暴躁。', rev: true },
+            { dim: 'RESONANCE', text: '我经常因为听不懂别人的“言外之意”或玩笑而感到困惑。', rev: true },
+            { dim: 'RESONANCE', text: '比起和人聊天，我更愿意花几个小时研究我感兴趣的特定话题。', rev: true },
+            { dim: 'RESONANCE', text: '在人群中呆久了，我需要很长时间的独处才能“回血”。', rev: true },
+
+            // --- ACCEPTANCE (自卑/自恋/羞耻) ---
+            { dim: 'ACCEPTANCE', text: '一旦犯了小错，我会陷入长时间的自我攻击，觉得自己很糟糕。', rev: true },
+            { dim: 'ACCEPTANCE', text: '我经常在脑海里拿自己的短处去比别人的长处，然后感到自卑。', rev: true },
+            { dim: 'ACCEPTANCE', text: '为了维持“完美形象”或讨好别人，我不敢表达真实的拒绝。', rev: true },
+            { dim: 'ACCEPTANCE', text: '即使没人表扬我，我也能认可自己付出的努力。', rev: false },
+            { dim: 'ACCEPTANCE', text: '我总觉得如果别人真正了解了我的全部，就不会喜欢我了。', rev: true },
+
+            // --- SAFETY (创伤/PTSD/回避) ---
+            { dim: 'SAFETY', text: '某些特定的气味、场景或声音会让我瞬间回到不好的回忆中，身体僵硬。', rev: true },
+            { dim: 'SAFETY', text: '我很难完全信任别人，总觉得必须时刻保持警惕以免受伤害。', rev: true },
+            { dim: 'SAFETY', text: '我习惯“过度独立”，遇到困难宁愿死撑也不愿麻烦别人。', rev: true },
+            { dim: 'SAFETY', text: '当环境突然变得安静或吵闹时，我会本能地感到恐慌。', rev: true },
+            { dim: 'SAFETY', text: '我能够区分“过去的不幸”和“现在的安全”，并活在当下。', rev: false },
+
+            // --- PEACE (焦虑/强迫) ---
+            { dim: 'PEACE', text: '我的大脑像一台停不下来的机器，总是预演各种最坏的结果。', rev: true },
+            { dim: 'PEACE', text: '我经常因为未读的消息红点或未完成的琐事而感到莫名的焦躁。', rev: true },
+            { dim: 'PEACE', text: '为了消除不安，我会反复确认门窗、电器或发出的信息。', rev: true },
+            { dim: 'PEACE', text: '遇到不确定的事情时，我能告诉自己“到时候再看吧”，并放下担忧。', rev: false },
+            { dim: 'PEACE', text: '我经常感到莫名的心慌、手抖或呼吸急促，去医院检查又没问题。', rev: true },
+        ];
+
+        // --- 3. 心灵原型 (Archetypes) 定义 ---
+        const ARCHETYPES = {
+            VITALITY: {
+                title: "深海潜水员 (The Silent Diver)",
+                tagline: "在情绪的深海中，你正独自屏息前行。",
+                totem: "蓝鲸 · 孤独而深邃",
+                desc: "你现在的状态就像潜入了深海，周围的声音变得遥远模糊。原本能给你带来快乐的事物，现在似乎失去了色彩。这种“失重感”并非你做错了什么，而是你的心灵正在经历一场漫长的冬眠。你表面可能看起来平静，但内心常常感到一种无法言说的空虚和疲惫。",
+                shadow: "行动瘫痪、意义感缺失、自我封闭。",
+                light: "你拥有极深的感知力。这段下潜的时光，是你与潜意识最接近的时刻，它孕育着重生的力量。",
+                advice: "允许自己浮出水面换气。不必强迫自己快乐，只需要从“每天洗一次脸”或“晒5分钟太阳”开始恢复知觉。"
+            },
+            RESONANCE: {
+                title: "玻璃岛屿的守望者 (The Glass Watcher)",
+                tagline: "世界喧嚣，而你身处透明的屏障之后。",
+                totem: "刺猬 · 柔软的腹部，坚硬的刺",
+                desc: "你常常感觉自己像是一个“局外人”，手里拿着错误的剧本在参演生活的戏剧。社交对你来说是一场高消耗的运算，你需要分析别人的微表情、语气，这让你精疲力竭。你的感官像没关窗的房间，外界的噪音、光线常常长驱直入刺痛你。",
+                shadow: "感官过载、社交伪装带来的耗竭、难以被理解的孤独。",
+                light: "你拥有独特的视角和专注力。在那个安静的玻璃岛上，你构建的精神世界比任何人都丰富精彩。",
+                advice: "不必为了合群而打碎你的玻璃墙。寻找那些能透过玻璃与你用“信号”交流的人，建立低耗能的社交圈。"
+            },
+            ACCEPTANCE: {
+                title: "镜中审判官 (The Mirror Judge)",
+                tagline: "你对自己挥舞着最严厉的法槌。",
+                totem: "变色龙 · 努力融入，却忘了本色",
+                desc: "你内心住着一个严苛的批评家，它拿着放大镜审视你的每一个瑕疵。你可能外表优秀、随和，但内心深处总有一个声音说：“你是个冒牌货，你不够好”。你拼命奔跑，不是为了追求卓越，而是为了逃避那种“我不配”的羞耻感。",
+                shadow: "讨好型人格、完美主义焦虑、害怕被揭穿。",
+                light: "你对他人的痛苦有着天然的共情力。当你能把给别人的温柔分给自己一半时，你的治愈力将是惊人的。",
+                advice: "练习“去罪化”。当你脑海中出现自我攻击的声音时，试着对它说：“谢谢你的提醒，但我现在不需要你。”"
+            },
+            SAFETY: {
+                title: "暴风雨中的守夜人 (The Storm Sentinel)",
+                tagline: "即便风平浪静，你依然紧握着盾牌。",
+                totem: "猫头鹰 · 警觉地注视着黑夜",
+                desc: "过去的某些经历（也许你记得，也许身体记得）让你很难真正放松下来。你的雷达时刻开启，扫描着环境中的危险。你习惯了“过度独立”，因为潜意识里觉得：只有靠自己才是绝对安全的。这种紧绷感让你身心俱疲，难以进入深度休息。",
+                shadow: "过度警觉、难以信任、躯体化疼痛、回避依恋。",
+                light: "你是最可靠的守护者。你对危险的敏锐直觉，曾保护你度过难关。现在，你需要教会身体：战争已经结束了。",
+                advice: "尝试“躯体着陆”。当你感到不安时，感受双脚踩在地面的坚实感，告诉身体：“此刻我是安全的。”"
+            },
+            PEACE: {
+                title: "迷宫奔跑者 (The Maze Runner)",
+                tagline: "为了逃避未知的恐惧，你跑得精疲力竭。",
+                totem: "蜂鸟 · 高频振动，难以停歇",
+                desc: "你的大脑像一个永不停歇的编剧，不断编写着“如果发生了最坏的情况怎么办”的剧本。你试图通过控制细节、反复确认来消除不确定性带来的恐惧。这种对未来的过度透支，让你无法享受当下的安宁。",
+                shadow: "灾难化思维、强迫行为、无法停止的内耗。",
+                light: "你拥有极强的风险预判能力和逻辑思维。这种思维如果用在创作或策略上，是巨大的天赋。",
+                advice: "区分“这种担忧是有用的吗？”如果是，去解决；如果否，那是大脑的噪音。尝试每天给自己划定“焦虑特区”时间。"
+            }
+        };
+
+        // --- 4. 雷达图组件 ---
+        const RadarChart = ({ data, size = 300 }) => {
+            const center = size / 2;
+            const radius = (size / 2) - 40;
+            const totalAxes = data.length;
+            const angleSlice = (Math.PI * 2) / totalAxes;
+
+            const getCoordinates = (value, index, maxVal = 100) => {
+                const angle = index * angleSlice - Math.PI / 2;
+                const r = (value / maxVal) * radius;
+                return { x: center + r * Math.cos(angle), y: center + r * Math.sin(angle) };
+            };
+
+            const pathPoints = data.map((d, i) => {
+                const coords = getCoordinates(d.score, i);
+                return `${coords.x},${coords.y}`;
+            }).join(' ');
+
+            return (
+                <svg width={size} height={size} className="mx-auto overflow-visible">
+                    {[20, 40, 60, 80, 100].map((level, i) => (
+                        <polygon key={i} points={data.map((_, idx) => {
+                            const c = getCoordinates(level, idx); return `${c.x},${c.y}`;
+                        }).join(' ')} fill="none" stroke="#e2e8f0" strokeWidth="1" className="opacity-50"/>
+                    ))}
+                    {data.map((d, i) => {
+                        const pos = getCoordinates(115, i);
+                        return (
+                            <text key={i} x={pos.x} y={pos.y} textAnchor="middle" dominantBaseline="middle" className="text-xs font-serif font-bold fill-slate-500">
+                                {d.name}
+                            </text>
+                        );
+                    })}
+                    <polygon points={pathPoints} fill="rgba(20, 184, 166, 0.2)" stroke="#0d9488" strokeWidth="2" />
+                    {data.map((d, i) => {
+                        const c = getCoordinates(d.score, i);
+                        return <circle key={i} cx={c.x} cy={c.y} r="4" fill="#0d9488" className="hover:r-6 transition-all" />;
+                    })}
+                </svg>
+            );
+        };
+
+        // --- 5. 应用程序主体 ---
+        function MindGardenApp() {
+            const [gameState, setGameState] = useState('disclaimer'); 
+            const [qQueue, setQQueue] = useState([]);
+            const [qIndex, setQIndex] = useState(0);
+            const [scores, setScores] = useState({});
+            const [copyStatus, setCopyStatus] = useState('idle');
+
+            useEffect(() => {
+                const params = new URLSearchParams(window.location.search);
+                const shared = params.get('res');
+                if (shared) {
+                    try {
+                        setScores(JSON.parse(atob(shared)));
+                        setGameState('result');
+                    } catch(e) {}
+                }
+            }, []);
+
+            const startTest = () => {
+                const shuffled = [...QUESTIONS].sort(() => Math.random() - 0.5);
+                setQQueue(shuffled);
+                setScores({
+                    VITALITY: { val: 0, cnt: 0 }, RESONANCE: { val: 0, cnt: 0 },
+                    ACCEPTANCE: { val: 0, cnt: 0 }, SAFETY: { val: 0, cnt: 0 },
+                    PEACE: { val: 0, cnt: 0 }
+                });
+                setQIndex(0);
+                setGameState('test');
+                if (window.history.replaceState) {
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                }
+            };
+
+            const handleAnswer = (val) => {
+                const cur = qQueue[qIndex];
+                let score = val;
+                // 反向题：选5(非常符合) = 1分(不健康)
+                if (cur.rev) {
+                    if (score > 0) score = 6 - score;
+                }
+
+                const newScores = { ...scores };
+                if (val > 0) {
+                    newScores[cur.dim].val += score;
+                    newScores[cur.dim].cnt += 1;
+                }
+                setScores(newScores);
+
+                if (qIndex < qQueue.length - 1) {
+                    setQIndex(qIndex + 1);
+                } else {
+                    setGameState('analyzing');
+                    setTimeout(() => setGameState('result'), 2500);
+                }
+            };
+
+            const resultData = useMemo(() => {
+                if (gameState !== 'result') return null;
+                
+                // 计算每个维度的百分比分数 (0-100)
+                const final = Object.keys(DIMENSIONS).map(k => {
+                    const s = scores[k] || { val: 0, cnt: 0 };
+                    const avg = s.cnt > 0 ? (s.val / s.cnt) : 3;
+                    return {
+                        key: k,
+                        ...DIMENSIONS[k],
+                        score: Math.round((avg / 5) * 100)
+                    };
+                });
+                
+                // 找到最低分维度（核心痛点），作为主原型
+                const sorted = [...final].sort((a, b) => a.score - b.score);
+                const lowest = sorted[0]; // 最需要呵护的
+                const highest = sorted[sorted.length - 1]; // 资源
+                
+                // 获取原型文案
+                const archetype = ARCHETYPES[lowest.key];
+                
+                // 总体能量状态
+                const totalAvg = final.reduce((acc, cur) => acc + cur.score, 0) / 5;
+                let phase = "";
+                if (totalAvg < 50) phase = "深冬 · 蛰伏期";
+                else if (totalAvg < 70) phase = "初春 · 乍暖还寒";
+                else phase = "盛夏 · 生长期";
+
+                return { all: final, archetype, highest, phase, totalAvg };
+            }, [scores, gameState]);
+
+            const shareLink = () => {
+                const url = `${window.location.origin}${window.location.pathname}?res=${btoa(JSON.stringify(scores))}`;
+                const temp = document.createElement("textarea");
+                temp.value = url; document.body.appendChild(temp); temp.select();
+                try { document.execCommand('copy'); setCopyStatus('copied'); setTimeout(()=>setCopyStatus('idle'),2000); } catch(e){}
+                document.body.removeChild(temp);
+            };
+
+            // --- Render ---
+
+            if (gameState === 'disclaimer') {
+                return (
+                    <div className="min-h-screen flex items-center justify-center p-6 bg-heal-50">
+                        <div className="max-w-md w-full bg-white rounded-2xl p-8 shadow-xl fade-in text-center border border-heal-100">
+                            <div className="bg-heal-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6 text-heal-600">
+                                <AlertTriangle />
+                            </div>
+                            <h2 className="text-2xl font-serif font-bold text-slate-800 mb-4">进入花园前</h2>
+                            <div className="text-left text-sm text-slate-600 space-y-3 bg-paper p-5 rounded-xl border border-stone-200 mb-8 leading-relaxed">
+                                <p>🌿 <strong>非医疗诊断：</strong> 此测评基于心理动力学原理，旨在帮助自我探索，不可替代医生诊断。</p>
+                                <p>🕯️ <strong>安全第一：</strong> 如果你现在处于极端情绪中，请先照顾好自己，或拨打援助热线。</p>
+                                <p>🔒 <strong>完全隐私：</strong> 数据仅在本地运行，你的秘密绝对安全。</p>
+                            </div>
+                            <button onClick={() => setGameState('intro')} className="w-full bg-heal-900 hover:bg-heal-800 text-white font-medium py-3.5 rounded-xl transition-all shadow-lg shadow-heal-200">
+                                我准备好了，进入花园
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (gameState === 'intro') {
+                return (
+                    <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center fade-in bg-gradient-to-b from-heal-50 to-white relative overflow-hidden">
+                        <div className="absolute top-10 left-10 opacity-10 animate-float"><CloudRain className="w-20 h-20"/></div>
+                        <div className="absolute bottom-10 right-10 opacity-10 animate-float" style={{animationDelay:'2s'}}><Feather className="w-20 h-20"/></div>
+                        
+                        <div className="relative z-10 max-w-lg">
+                            <div className="mb-6 inline-block p-4 rounded-full bg-heal-50 border border-heal-100 text-heal-600">
+                                <Sparkles className="w-10 h-10"/>
+                            </div>
+                            <h1 className="text-4xl md:text-5xl font-serif font-bold text-heal-900 mb-6 tracking-tight">心灵花园守护者</h1>
+                            <p className="text-slate-600 text-lg mb-8 leading-relaxed font-light">
+                                每个人心里都有一座花园。<br/>
+                                有时花开烂漫，有时荆棘丛生。<br/>
+                                <br/>
+                                透过 <span className="font-bold text-heal-700">25道</span> 深度觉察题，<br/>
+                                我们将为你绘制当下的<span className="font-bold text-mystic-600">“心灵星盘”</span>，<br/>
+                                解读潜意识里的呐喊与渴望。
+                            </p>
+                            <button onClick={startTest} className="px-10 py-4 bg-heal-900 text-white rounded-full text-lg font-bold shadow-xl shadow-heal-200 hover:scale-105 transition-transform flex items-center gap-2 mx-auto">
+                                开始深度觉察 <ArrowRight className="w-5 h-5"/>
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (gameState === 'test') {
+                const cur = qQueue[qIndex];
+                
+                // 安全检查：如果数据未就绪，显示加载中或空状态
+                if (!cur) return <div className="min-h-screen flex items-center justify-center">准备题目中...</div>;
+
+                const pct = Math.round((qIndex / qQueue.length) * 100);
+
+                return (
+                    <div className="min-h-screen flex flex-col items-center justify-center p-4 fade-in bg-paper transition-colors duration-500">
+                        <div className="w-full max-w-xl">
+                            <div className="flex justify-between text-xs text-slate-400 mb-2 px-1">
+                                <span>探索进度</span>
+                                <span>{pct}%</span>
+                            </div>
+                            <div className="h-1 bg-stone-200 rounded-full mb-10 overflow-hidden">
+                                <div className="h-full bg-heal-600 transition-all duration-300 ease-out" style={{width: `${pct}%`}}></div>
+                            </div>
+                            
+                            <div className="min-h-[200px] flex items-center justify-center mb-10">
+                                <h2 className="text-xl md:text-2xl font-serif text-slate-800 text-center leading-loose">
+                                    {cur.text}
+                                </h2>
+                            </div>
+
+                            <div className="space-y-3">
+                                {[
+                                    {v:5, t:'非常符合', c:'hover:border-heal-500 hover:bg-heal-50'},
+                                    {v:4, t:'比较符合', c:'hover:border-heal-400 hover:bg-heal-50'},
+                                    {v:3, t:'一般 / 偶尔', c:'hover:border-slate-400 hover:bg-slate-50'},
+                                    {v:2, t:'不太符合', c:'hover:border-slate-400 hover:bg-slate-50'},
+                                    {v:1, t:'完全不符', c:'hover:border-slate-400 hover:bg-slate-50'}
+                                ].map(opt => (
+                                    <button key={opt.v} onClick={() => handleAnswer(opt.v)} 
+                                        className={`w-full py-4 px-6 rounded-xl border border-stone-200 bg-white text-slate-600 font-medium transition-all text-left shadow-sm ${opt.c}`}>
+                                        {opt.t}
+                                    </button>
+                                ))}
+                                <button onClick={() => handleAnswer(0)} className="w-full py-3 text-sm text-stone-400 hover:text-heal-600 mt-2">跳过 / 不确定</button>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (gameState === 'analyzing') {
+                return (
+                    <div className="min-h-screen bg-heal-900 flex flex-col items-center justify-center text-white font-serif">
+                        <div className="animate-spin mb-6 opacity-80"><Compass className="w-16 h-16"/></div>
+                        <h2 className="text-3xl mb-2">正在绘制心灵星盘...</h2>
+                        <div className="space-y-2 text-center opacity-60 text-sm font-sans">
+                            <p>正在连接潜意识...</p>
+                            <p>分析能量流动...</p>
+                            <p>寻找守护图腾...</p>
+                        </div>
+                    </div>
+                );
+            }
+
+            // --- 结果展示 (星座运势风格) ---
+            const { all, archetype, highest, phase, totalAvg } = resultData;
+            
+            return (
+                <div className="min-h-screen bg-texture pb-24 md:pb-12 fade-in font-sans">
+                    {/* 1. Hero Card: 你的心灵原型 */}
+                    <div className="bg-heal-900 text-white pt-12 pb-24 px-6 rounded-b-[3rem] relative overflow-hidden print:bg-white print:text-black print:p-0 shadow-2xl shadow-heal-900/20">
+                        <div className="absolute top-0 left-0 w-full h-full opacity-10 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')]"></div>
+                        <div className="absolute top-10 right-10 opacity-20 animate-float no-print"><Ghost className="w-32 h-32"/></div>
+                        
+                        <div className="max-w-4xl mx-auto text-center relative z-10">
+                            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/20 text-xs tracking-widest mb-6 bg-white/5 backdrop-blur-md print:text-black print:border-black text-heal-200">
+                                <span>当前心灵相位：{phase}</span>
+                            </div>
+                            
+                            <h1 className="text-4xl md:text-6xl font-serif font-bold mb-4 text-transparent bg-clip-text bg-gradient-to-br from-white to-heal-200 print:text-black">
+                                {archetype.title}
+                            </h1>
+                            <p className="text-lg md:text-xl text-heal-100 font-serif italic opacity-90 mb-8 print:text-slate-600">
+                                “{archetype.tagline}”
+                            </p>
+
+                            {/* 危机预警条 */}
+                            {totalAvg < 40 && (
+                                <div className="bg-red-500/20 backdrop-blur border border-red-500/30 text-white p-4 rounded-xl text-sm flex items-center justify-center gap-3 max-w-lg mx-auto mb-6 print:hidden">
+                                    <AlertTriangle className="w-5 h-5 shrink-0"/>
+                                    <span>检测到您的心灵能量处于极低水位，此刻请务必允许自己停下来，向专业人士寻求帮助。</span>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className="max-w-4xl mx-auto px-4 -mt-16 relative z-20 space-y-8 print:mt-4">
+                        
+                        {/* 2. 核心解读卡片 (The Reading) */}
+                        <div className="bg-white rounded-2xl p-8 shadow-xl border border-stone-100 print:shadow-none print:border-black">
+                            <div className="flex items-center gap-3 mb-6 border-b border-stone-100 pb-4">
+                                <div className="bg-mystic-100 p-2 rounded-lg text-mystic-600"><Sparkles className="w-6 h-6"/></div>
+                                <h3 className="text-xl font-bold text-slate-800 font-serif">深度解读 · 潜意识独白</h3>
+                            </div>
+                            <div className="prose prose-slate max-w-none">
+                                <p className="text-slate-600 leading-loose text-lg">
+                                    {archetype.desc}
+                                </p>
+                                <div className="mt-6 grid md:grid-cols-2 gap-6">
+                                    <div className="bg-stone-50 p-5 rounded-xl border border-stone-100">
+                                        <h4 className="font-bold text-slate-700 mb-2 flex items-center gap-2 text-sm uppercase tracking-wider">
+                                            <span className="w-2 h-2 rounded-full bg-gray-400"></span> Shadow (阴影面)
+                                        </h4>
+                                        <p className="text-sm text-slate-600">{archetype.shadow}</p>
+                                    </div>
+                                    <div className="bg-heal-50 p-5 rounded-xl border border-heal-100">
+                                        <h4 className="font-bold text-heal-700 mb-2 flex items-center gap-2 text-sm uppercase tracking-wider">
+                                            <span className="w-2 h-2 rounded-full bg-heal-500"></span> Light (天赋资源)
+                                        </h4>
+                                        <p className="text-sm text-heal-800">{archetype.light}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* 3. 维度雷达与图腾 (The Totem & Stats) */}
+                        <div className="grid md:grid-cols-2 gap-6 print:block print:space-y-6">
+                            <div className="bg-white rounded-2xl p-6 shadow-lg border border-stone-100 print:break-inside-avoid">
+                                <h3 className="text-lg font-bold text-slate-800 font-serif mb-6 text-center">当前能量分布</h3>
+                                <RadarChart data={all} size={280}/>
+                            </div>
+                            
+                            <div className="space-y-6">
+                                {/* 心理图腾 */}
+                                <div className="bg-gradient-to-br from-mystic-50 to-white rounded-2xl p-6 shadow-lg border border-mystic-100 relative overflow-hidden print:break-inside-avoid">
+                                    <div className="absolute top-0 right-0 p-4 opacity-10"><Feather className="w-24 h-24 text-mystic-900"/></div>
+                                    <h3 className="text-sm font-bold text-mystic-900 uppercase tracking-widest mb-2">你的心理图腾</h3>
+                                    <div className="text-2xl font-serif font-bold text-mystic-800 mb-2">{archetype.totem.split('·')[0]}</div>
+                                    <p className="text-mystic-700 text-sm">{archetype.totem.split('·')[1]}</p>
+                                </div>
+
+                                {/* 能量源 */}
+                                <div className="bg-gradient-to-br from-heal-50 to-white rounded-2xl p-6 shadow-lg border border-heal-100 print:break-inside-avoid">
+                                    <h3 className="text-sm font-bold text-heal-900 uppercase tracking-widest mb-2">内在资源点</h3>
+                                    <p className="text-sm text-slate-600 mb-1">你目前最稳固的支撑力量是：</p>
+                                    <div className="text-xl font-bold text-heal-700">{highest.name}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* 4. 心灵处方 (The Prescription) */}
+                        <div className="bg-slate-800 text-heal-50 rounded-2xl p-8 shadow-xl relative overflow-hidden print:bg-white print:text-black print:border print:border-black">
+                            <div className="absolute top-0 right-0 p-6 opacity-10"><Anchor className="w-32 h-32"/></div>
+                            <div className="relative z-10">
+                                <h3 className="text-xl font-serif font-bold mb-6 flex items-center gap-2">
+                                    <span className="bg-heal-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-xs">Rx</span>
+                                    给当下的治愈处方
+                                </h3>
+                                <div className="space-y-4">
+                                    <div className="flex gap-4">
+                                        <div className="shrink-0 mt-1"><div className="w-2 h-2 rounded-full bg-heal-400"></div></div>
+                                        <div>
+                                            <h4 className="font-bold text-white print:text-black">觉察练习</h4>
+                                            <p className="text-slate-300 text-sm mt-1 leading-relaxed print:text-slate-600">{archetype.advice}</p>
+                                        </div>
+                                    </div>
+                                    <div className="flex gap-4">
+                                        <div className="shrink-0 mt-1"><div className="w-2 h-2 rounded-full bg-heal-400"></div></div>
+                                        <div>
+                                            <h4 className="font-bold text-white print:text-black">自我对话</h4>
+                                            <p className="text-slate-300 text-sm mt-1 leading-relaxed print:text-slate-600">
+                                                “我接纳我现在的所有感受，无论是焦虑还是悲伤，它们都是为了保护我而存在。此刻，我是安全的。”
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* 底部操作栏 */}
+                        <div className="fixed bottom-0 left-0 right-0 md:bottom-8 md:left-1/2 md:right-auto md:transform md:-translate-x-1/2 flex items-center justify-around md:justify-center gap-2 md:gap-4 bg-white/90 backdrop-blur-xl p-3 md:p-2 rounded-t-2xl md:rounded-full shadow-[0_-4px_20px_rgba(0,0,0,0.1)] border border-white/50 z-50 pb-safe no-print min-w-[300px]">
+                            <button onClick={shareLink} className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-6 py-3 rounded-full font-bold transition-all text-sm shadow-lg ${copyStatus==='copied' ? 'bg-heal-600 text-white shadow-heal-200' : 'bg-slate-800 text-white shadow-slate-300'}`}>
+                                <Share className="w-4 h-4"/> <span>{copyStatus==='copied'?'链接已复制':'分享结果'}</span>
+                            </button>
+                            <button onClick={()=>window.print()} className="flex-1 md:flex-none flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white text-slate-700 border border-slate-200 font-bold text-sm shadow-sm hover:bg-slate-50">
+                                保存画像
+                            </button>
+                            <button onClick={()=>window.location.reload()} className="p-3 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200"><RefreshCw className="w-5 h-5"/></button>
+                        </div>
+                    </div>
+                    
+                    <div className="text-center text-xs text-slate-400 mt-12 pb-24 font-serif italic no-print">
+                        - 愿你的心灵花园，四季常青 -
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<MindGardenApp />);
+    </script>
+</body>
+</html>
